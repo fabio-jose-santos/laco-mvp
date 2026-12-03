@@ -14,6 +14,8 @@ divididas, e cuida dos avisos ao longo do dia, inclusive os de emergência.
 ![Testes automáticos](https://img.shields.io/badge/testes-409-2E7D32)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-lightgrey)
 
+**[▶ Ver a demonstração online](https://laco-3jj9.onrender.com)** · sem instalar nada (a primeira abertura pode levar ~1 minuto)
+
 ![Painel do Laço com a conversa da família e o plano montado](docs/img/painel.png)
 
 </div>

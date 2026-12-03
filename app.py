@@ -472,7 +472,7 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
     def escolher_familia():
         caminho = request.path
         if caminho.startswith(("/static/", "/webhook")) or caminho in ("/api/dispositivos/evento", "/saude",
-                                                                       "/saude/linhas", "/robots.txt"):
+                                                                       "/robots.txt"):
             return None          # o WhatsApp e o relógio dizem a família de outro jeito (número e token)
         if config.vitrine:
             return escolher_visita(caminho)
@@ -674,22 +674,6 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
     def saude():
         """Para o servidor saber que o Laço está de pé (não abre família nenhuma)."""
         return jsonify({"ok": True})
-
-    @app.get("/saude/linhas")
-    def saude_linhas():
-        """Diagnóstico da vitrine: onde cada linha de execução do servidor está agora (só arquivo, linha e
-        função; nenhum dado da família). Desligado fora da vitrine."""
-        if not config.vitrine:
-            return jsonify({"erro": "Só na vitrine."}), 404
-        import sys
-        import traceback
-        nomes = {t.ident: t.name for t in threading.enumerate()}
-        partes = []
-        for ident, quadro in sys._current_frames().items():
-            pilha = traceback.extract_stack(quadro)[-12:]
-            linhas = [f"  {q.filename.rsplit('/', 1)[-1]}:{q.lineno} {q.name}" for q in pilha]
-            partes.append(f"# {nomes.get(ident, ident)}\n" + "\n".join(linhas))
-        return Response("\n\n".join(partes), mimetype="text/plain")
 
     @app.get("/robots.txt")
     def robos():

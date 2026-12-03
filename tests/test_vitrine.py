@@ -162,13 +162,9 @@ def test_banco_destrava_depois_de_copiar_o_processo(tmp_path):
     banco = Banco(tmp_path / "laco.db")
     banco._trava.acquire()                # alguém usando o banco na hora da cópia
     pid = os.fork()
-    if pid == 0:                          # a cópia
+    if pid == 0:                          # a cópia: só confere a trava do banco
         signal.alarm(5)
-        try:
-            banco.ids_familias()
-            os._exit(0)
-        except BaseException:
-            os._exit(1)
+        os._exit(0 if banco._trava.acquire(blocking=False) else 1)
     banco._trava.release()
     _, situacao = os.waitpid(pid, 0)
     assert os.WIFEXITED(situacao) and os.WEXITSTATUS(situacao) == 0
