@@ -139,3 +139,36 @@ def test_tela_nao_fica_esperando_familia_ocupada(tmp_path):
     soltar.set()
     assert resposta.status_code == 503 and resposta.get_json() == {"ocupado": True}
     assert cliente.get("/api/estado").status_code == 200
+
+
+def test_tarefas_automaticas_ligam_no_primeiro_pedido(tmp_path):
+    """No servidor da internet, a rotina liga dentro do processo que atende a tela (não antes da cópia)."""
+    import threading
+    config = Config(ia="simulado", usar_redator_ia=False, arquivo_estado=tmp_path / "estado.json", vitrine=True)
+    aplicativo = modulo_app.criar_app(config, servicos=ServicosFalsos(), ia=ClienteSimulado(), segundo_plano=True)
+    def quantas():
+        return sum(1 for t in threading.enumerate() if t.name in ("laco-rotina", "laco-dados"))
+    antes = quantas()
+    aplicativo.test_client().get("/saude")
+    assert quantas() == antes + 2
+    aplicativo.test_client().get("/saude")
+    assert quantas() == antes + 2                                         # liga uma vez só
+
+
+def test_banco_destrava_depois_de_copiar_o_processo(tmp_path):
+    """Uma trava fechada no momento da cópia do processo (fork) não trava a cópia."""
+    import os
+    import signal
+    banco = Banco(tmp_path / "laco.db")
+    banco._trava.acquire()                # alguém usando o banco na hora da cópia
+    pid = os.fork()
+    if pid == 0:                          # a cópia
+        signal.alarm(5)
+        try:
+            banco.ids_familias()
+            os._exit(0)
+        except BaseException:
+            os._exit(1)
+    banco._trava.release()
+    _, situacao = os.waitpid(pid, 0)
+    assert os.WIFEXITED(situacao) and os.WEXITSTATUS(situacao) == 0

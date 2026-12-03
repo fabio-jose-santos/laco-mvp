@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import logging
 import logging.handlers
+import os
 import secrets
 import threading
 import time
@@ -432,8 +433,23 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
 
     if segundo_plano:
         configurar_log(config)
-        em_segundo_plano(ciclo_dados)
-        em_segundo_plano(ciclo_rotina)
+        # As tarefas automáticas (rotina e busca de mapas e clima) ligam no primeiro pedido, dentro do processo que
+        # atende a tela. No servidor da internet (gunicorn), o programa pode ser montado num processo e copiado
+        # para outro: tarefas ligadas antes da cópia ficavam no processo errado e deixavam o banco trancado na
+        # cópia (a vitrine travava; achado em 03/12/2026). No computador, o primeiro pedido chega na hora.
+        ligado = {"pid": None}
+        trava_ligar = threading.Lock()
+
+        @app.before_request
+        def ligar_tarefas_automaticas():
+            if ligado["pid"] == os.getpid():
+                return None
+            with trava_ligar:
+                if ligado["pid"] != os.getpid():
+                    ligado["pid"] = os.getpid()
+                    threading.Thread(target=ciclo_dados, daemon=True, name="laco-dados").start()
+                    threading.Thread(target=ciclo_rotina, daemon=True, name="laco-rotina").start()
+            return None
 
     def depois(resultado) -> None:
         """Roda o que fica para depois da resposta (ex.: registrar o relato após uma urgência)."""

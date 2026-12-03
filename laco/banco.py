@@ -15,6 +15,7 @@ banco num servidor (como o PostgreSQL) acontece só neste arquivo: o resto do c�
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import sqlite3
 import threading
@@ -113,9 +114,16 @@ class Banco:
         self.caminho = Path(caminho)
         self.caminho.parent.mkdir(parents=True, exist_ok=True)
         self._trava = threading.Lock()     # um escritor de cada vez (o SQLite prefere assim)
+        # Se o programa for copiado para outro processo (o gunicorn faz isso), a cópia ganha uma trava nova:
+        # uma trava copiada no meio do uso ficaria fechada para sempre.
+        if hasattr(os, "register_at_fork"):
+            os.register_at_fork(after_in_child=self._trava_nova)
         with self._conexao() as con:
             con.executescript(ESQUEMA)
             con.execute("PRAGMA journal_mode=WAL")   # leituras não esperam as escritas
+
+    def _trava_nova(self) -> None:
+        self._trava = threading.Lock()
 
     @contextmanager
     def _conexao(self) -> Iterator[sqlite3.Connection]:
