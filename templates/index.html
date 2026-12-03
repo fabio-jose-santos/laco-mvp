@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laço · assistente de cuidado</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6B5C'/%3E%3Cpath d='M9 17c0-4 3-7 7-7s7 3 7 7-3 6-7 6' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='2.5' fill='%23F2A07B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="currentColor"/>
+        <path d="M11 21c0-5 4-9 9-9s9 4 9 9-4 8-9 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M20 29c-3 0-5-2-5-4.5S17 20 20 20" fill="none" stroke="#F2A07B" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <strong>Laço</strong>
+        <span id="nome-laco">assistente de cuidado da família</span>
+      </div>
+    </div>
+    <div class="topo-info">
+      <span class="conta-topo" id="conta-topo"></span>
+      <span class="selo" id="selo-ia" title="Qual IA está respondendo">IA</span>
+      <span class="selo selo-relogio" id="selo-relogio" title="Relógio da demonstração">—</span>
+      <label class="chave" title="Mostra como o Laço pensou em cada resposta">
+        <input type="checkbox" id="mostrar-bastidores">
+        <span class="chave-trilho"><span class="chave-bola"></span></span>
+        Bastidores
+      </label>
+    </div>
+  </header>
+
+  <div class="faixa-simulado" id="faixa-simulado" hidden>
+    Modo simulado: sem chave de IA no arquivo <code>.env</code>, o Laço só entende as frases do roteiro.
+    Coloque a chave do Gemini ou da OpenAI para a demo oficial.
+  </div>
+
+  <main class="grade">
+    <section class="celular" aria-label="Conversa com o Laço">
+      <nav class="pessoas" id="pessoas" role="tablist" aria-label="Quem está falando"></nav>
+      <div class="chat-topo">
+        <div class="chat-topo-linha">
+          <div>
+            <strong id="chat-titulo">Conversa</strong>
+            <small id="chat-subtitulo">No produto, esta conversa acontece no WhatsApp.</small>
+          </div>
+          <button type="button" class="botao-emergencia" id="botao-emergencia" title="Emergência: ligar 192 e achar o pronto-socorro mais perto">🚨 Emergência</button>
+        </div>
+        <div class="contato" id="contato" role="group" aria-label="Como o Laço responde para esta pessoa">
+          <span class="contato-rotulo">Respostas:</span>
+          <button type="button" data-modo="texto" title="Só mensagens escritas">✍️ Texto</button>
+          <button type="button" data-modo="voz" title="Só áudio (o texto fica guardado, é só tocar em 'ver texto')">🎧 Áudio</button>
+          <button type="button" data-modo="texto_e_voz" title="Texto e áudio">✍️🎧 Os dois</button>
+          <label class="voz-escolha" title="A voz que lê as respostas (★ = voz natural, mais humana)">🔊
+            <select id="voz" aria-label="Voz das respostas"></select>
+          </label>
+        </div>
+        <p class="nota voz-dica" id="voz-dica" hidden>Para uma voz bem mais humana (e de graça), abra o Laço no Microsoft Edge: ele traz as vozes "Natural" em português.</p>
+      </div>
+      <div class="fixada" id="fixada" role="alert" hidden></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="pensando" id="pensando" hidden>
+        <span class="pontos"><i></i><i></i><i></i></span> <span id="pensando-texto">O Laço está organizando…</span>
+      </div>
+      <div class="roteiro" id="roteiro"></div>
+      <form class="entrada" id="form-mensagem" autocomplete="off">
+        <button type="button" class="botao-icone" id="botao-gravar" aria-label="Gravar áudio" title="Gravar áudio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg>
+        </button>
+        <label class="botao-icone" title="Enviar um arquivo de áudio (wav, mp3, ogg)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6.5v10a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v9.5a1.5 1.5 0 0 1-3 0V7H9v8.5a3 3 0 0 0 6 0V6a4.5 4.5 0 0 0-9 0v10.5a6 6 0 0 0 12 0v-10h-1.5Z" fill="currentColor"/></svg>
+          <input type="file" id="arquivo-audio" accept="audio/*" hidden>
+        </label>
+        <div class="gravando" id="gravando" hidden>
+          <span class="ponto-rec"></span> Gravando <span id="tempo-gravacao">0:00</span>
+          <button type="button" class="link" id="cancelar-gravacao">cancelar</button>
+        </div>
+        <textarea id="texto" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem"></textarea>
+        <button type="submit" class="botao-enviar" id="botao-enviar" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <section class="painel" aria-label="Painel da família">
+      <div class="painel-cabeca">
+        <h1>Painel da família</h1>
+        <p id="painel-sub">Tudo o que o Laço organizou, em tempo real.</p>
+      </div>
+      <div class="cartoes">
+        <article class="cartao cartao-largo">
+          <h2>Plano</h2>
+          <ul class="lista-plano" id="plano"></ul>
+        </article>
+        <article class="cartao saida">
+          <h2>Próxima saída</h2>
+          <div id="saida"></div>
+        </article>
+        <article class="cartao">
+          <h2>Ficha de saúde</h2>
+          <dl class="ficha-saude" id="ficha-saude"></dl>
+          <p class="nota" id="ficha-falta"></p>
+          <details class="ficha">
+            <summary id="ficha-pontos-titulo">Pontos de atenção</summary>
+            <ul class="lista-pontos" id="ficha-pontos"></ul>
+          </details>
+          <p class="nota" id="ficha-aviso"></p>
+        </article>
+        <article class="cartao">
+          <h2>Remédios de hoje</h2>
+          <ul class="lista-simples" id="doses"></ul>
+          <h3 class="subtitulo">Estoque em casa</h3>
+          <ul class="lista-simples" id="estoque"></ul>
+          <p class="nota">O Python desconta cada dose confirmada (e o uso médio das fraldas) e avisa 3 dias antes de acabar, sugerindo a melhor data para comprar. A palavra da pessoa idosa sozinha não confirma: a cuidadora ou a responsável confere.</p>
+        </article>
+        <article class="cartao cartao-alto emergencia">
+          <h2>Emergência <button class="link pequeno" id="botao-mapas" type="button">buscar de novo</button></h2>
+          <div class="numeros" id="numeros"></div>
+          <p class="nota" id="endereco-casa"></p>
+          <h3 class="subtitulo">Serviços 24h mais perto</h3>
+          <ul class="lista-simples" id="servicos24h"></ul>
+          <details class="ficha">
+            <summary>Ficha de emergência (para passar ao SAMU)</summary>
+            <div class="ficha-visual" id="ficha"></div>
+          </details>
+        </article>
+        <article class="cartao relogio">
+          <h2 id="relogio-titulo">Relógio</h2>
+          <p class="nota relogio-estado" id="relogio-estado"></p>
+          <div class="relogio-queda" id="relogio-queda" role="alert" hidden></div>
+          <div class="sinais" id="relogio-sinais"></div>
+          <div class="grafico-fc" id="relogio-grafico"></div>
+          <p class="nota" id="relogio-limites"></p>
+          <h3 class="subtitulo">Simular o relógio (demo)</h3>
+          <div class="botoes-relogio" id="botoes-relogio">
+            <button type="button" class="botao" data-acao="normal">Medição normal</button>
+            <button type="button" class="botao" data-acao="queda">Queda</button>
+            <button type="button" class="botao" data-acao="sem_resposta">Queda sem resposta</button>
+            <button type="button" class="botao" data-acao="batimento_alto">Batimento alto</button>
+            <button type="button" class="botao" data-acao="oxigenacao_baixa">Oxigenação baixa</button>
+            <button type="button" class="botao" data-acao="sos">Botão SOS</button>
+            <button type="button" class="botao" data-acao="bateria_fraca">Bateria fraca</button>
+          </div>
+          <p class="nota">O relógio mede e detecta; o Laço organiza a resposta da família, com regras fixas do Python (sem IA). Uma medição sozinha não avisa (pode ser erro do sensor): duas seguidas, sim. Na queda, o Laço pergunta antes se ela está bem e só avisa a família se não houver resposta.</p>
+        </article>
+        <article class="cartao">
+          <h2>Esperando resposta</h2>
+          <ul class="lista-simples" id="pendencias"></ul>
+          <h3 class="subtitulo">Avisos na fila</h3>
+          <p class="nota">Um assunto de cada vez: o que não é urgente espera a pessoa ficar livre.</p>
+          <ul class="lista-simples" id="fila"></ul>
+        </article>
+        <article class="cartao largo">
+          <h2>Calendário da semana</h2>
+          <p class="nota">💊 remédios · 🏃 atividade física · 🚗 hora de sair · 📅 consulta ou exame · 📝 tarefa</p>
+          <div class="calendario" id="calendario"></div>
+        </article>
+        <article class="cartao">
+          <h2>Lembretes da semana</h2>
+          <ul class="lista-simples" id="agenda"></ul>
+        </article>
+        <article class="cartao">
+          <h2>Farmácias e saúde perto da casa</h2>
+          <p class="nota" id="endereco"></p>
+          <ul class="lista-simples" id="locais"></ul>
+          <p class="nota" id="fonte-locais"></p>
+        </article>
+        <article class="cartao">
+          <h2>Atividade física da semana</h2>
+          <div id="atividade"></div>
+        </article>
+        <article class="cartao">
+          <h2>Clima <button class="link pequeno" id="botao-clima" type="button">atualizar</button></h2>
+          <ul class="lista-simples" id="clima"></ul>
+          <p class="nota" id="nota-clima"></p>
+        </article>
+        <article class="cartao">
+          <h2>Diário de hoje</h2>
+          <ul class="lista-simples" id="diario"></ul>
+        </article>
+        <article class="cartao">
+          <h2>Quem está ajudando</h2>
+          <ul class="placar" id="placar"></ul>
+          <p class="nota">Tarefas aceitas no mês. A Rede de cuidado sugere quem está livre e fez menos.</p>
+        </article>
+        <article class="cartao cartao-largo controles" id="controles-demo">
+          <h2>Controles da demonstração</h2>
+          <div class="linha-controles">
+            <label>Relógio da demo
+              <input type="datetime-local" id="relogio">
+            </label>
+            <button type="button" class="botao" id="aplicar-relogio">Usar este horário</button>
+            <button type="button" class="botao fantasma" id="relogio-real">Hora real</button>
+          </div>
+          <div class="linha-controles">
+            <label class="chave chave-rotina" title="Lembretes, cobranças, água, conversas e avisos sozinhos, no horário">
+              <input type="checkbox" id="rotina-ativa">
+              <span class="chave-trilho"><span class="chave-bola"></span></span>
+              Rotina automática
+            </label>
+            <button type="button" class="botao" id="botao-avancar">Avançar 30 min</button>
+            <span class="nota" id="nota-rotina"></span>
+          </div>
+          <div class="linha-controles">
+            <button type="button" class="botao" id="botao-lembrete">Lembrete das 8h para a idosa</button>
+            <button type="button" class="botao" id="botao-sem-resposta">Simular 1 hora sem resposta</button>
+            <button type="button" class="botao" id="botao-resumo">Resumo do dia para a responsável</button>
+          </div>
+          <div class="linha-controles">
+            <label>CEP da casa
+              <input type="text" id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000">
+            </label>
+            <button type="button" class="botao fantasma" id="botao-cep">Atualizar CEP</button>
+            <button type="button" class="botao perigo" id="botao-reiniciar">Reiniciar demo</button>
+          </div>
+          <div class="linha-controles">
+            <label>Número da casa
+              <input type="text" id="numero-casa" maxlength="12" placeholder="ex.: 120 ou s/n" class="curto">
+            </label>
+            <label>Complemento
+              <input type="text" id="complemento-casa" maxlength="120" placeholder="ex.: casa 2, apto 31">
+            </label>
+            <label>Ponto de referência
+              <input type="text" id="referencia-casa" maxlength="160" placeholder="ex.: perto da padaria">
+            </label>
+            <button type="button" class="botao fantasma" id="botao-endereco">Salvar endereço</button>
+          </div>
+        </article>
+        <p class="nota legal cartao-largo">O Laço organiza e lembra; não faz diagnóstico, não indica remédio e não substitui o médico. Em emergência, ligue 192.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal-emergencia" id="modal-emergencia" aria-labelledby="titulo-emergencia">
+    <div class="modal-cabeca">
+      <h2 id="titulo-emergencia">🚨 Emergência</h2>
+      <button type="button" class="botao-icone" id="fechar-emergencia" aria-label="Fechar">✕</button>
+    </div>
+    <a class="ligar-192" href="tel:192">📞 Ligar 192 (SAMU)</a>
+    <p class="nota">Se for grave (dor no peito, falta de ar, desmaio, sinais de AVC, queda com machucado), ligue já. O atendente orienta até a ambulância chegar.</p>
+    <button type="button" class="botao largo" id="botao-perto-de-mim">📍 Achar o pronto-socorro mais perto de mim</button>
+    <p class="nota" id="emergencia-status">O Laço usa a sua localização só agora (não guarda) e avisa a família com o link do mapa.</p>
+    <div class="emergencia-locais" id="emergencia-locais"></div>
+    <details class="ficha" open>
+      <summary>🚑 Ficha de emergência</summary>
+      <div class="ficha-visual" id="emergencia-ficha"></div>
+      <button type="button" class="link" id="copiar-ficha">copiar a ficha</button>
+    </details>
+  </dialog>
+
+  <div class="aviso-flutuante" id="aviso" role="status" hidden></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

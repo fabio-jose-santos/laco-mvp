@@ -1,0 +1,35 @@
+{% extends "base_conta.html" %}
+{% block titulo %}Criar conta{% endblock %}
+{% block conteudo %}
+<h1>Criar a conta da família</h1>
+<p class="nota">Leva um minuto. Remédios, consultas e a ficha de saúde vêm depois, na conversa com o Laço.</p>
+<form method="post" class="form-conta">
+  <fieldset>
+    <legend>Você</legend>
+    <label>Seu nome <input name="nome" value="{{ dados.nome or '' }}" autocomplete="name" maxlength="60" required></label>
+    <label>Você é
+      <select name="parentesco">
+        {% for p in parentescos %}<option value="{{ p }}" {% if dados.parentesco == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>E-mail <input type="email" name="email" value="{{ dados.email or '' }}" autocomplete="email" required></label>
+    <label>Senha (8 ou mais caracteres) <input type="password" name="senha" minlength="8" autocomplete="new-password" required></label>
+    <label>Repita a senha <input type="password" name="senha2" minlength="8" autocomplete="new-password" required></label>
+  </fieldset>
+  <fieldset>
+    <legend>Quem vai receber o cuidado</legend>
+    <label>Como a família chama <input name="idoso" value="{{ dados.idoso or '' }}" placeholder="Ex.: Dona Lúcia" maxlength="60" required></label>
+    <label>É
+      <select name="idoso_genero">
+        <option value="mulher" {% if dados.idoso_genero != 'homem' %}selected{% endif %}>mulher</option>
+        <option value="homem" {% if dados.idoso_genero == 'homem' %}selected{% endif %}>homem</option>
+      </select>
+    </label>
+    <label>CEP da casa <input name="cep" value="{{ dados.cep or '' }}" inputmode="numeric" maxlength="9" placeholder="00000-000" required></label>
+  </fieldset>
+  <p class="nota">Os dados de saúde ficam só com a família (LGPD): ninguém de fora vê, e você pode baixar ou apagar
+    tudo quando quiser, em "Minha conta".</p>
+  <button class="botao largo" type="submit">Criar conta</button>
+</form>
+<p class="nota">Já tem conta? <a href="{{ url_for('entrar') }}">Entrar</a>.</p>
+{% endblock %}

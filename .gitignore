@@ -1,0 +1,19 @@
+# Segredos e configuração local (a chave da IA fica só aqui)
+.env
+
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dados gerados ao rodar o Laço (conversas, contas e registros)
+dados/estado_demo.json
+dados/laco.log*
+dados/laco.db*
+
+# Arquivos de entrega e do sistema
+*.zip
+.DS_Store
+Thumbs.db

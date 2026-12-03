@@ -1,0 +1,55 @@
+{
+ "viacep_ok": {
+  "status": 200,
+  "texto": "{\n  \"cep\": \"01310-100\",\n  \"logradouro\": \"Avenida Paulista\",\n  \"complemento\": \"de 612 a 1510 - lado par\",\n  \"unidade\": \"\",\n  \"bairro\": \"Bela Vista\",\n  \"localidade\": \"São Paulo\",\n  \"uf\": \"SP\",\n  \"estado\": \"São Paulo\",\n  \"regiao\": \"Sudeste\",\n  \"ibge\": \"3550308\",\n  \"gia\": \"1004\",\n  \"ddd\": \"11\",\n  \"siafi\": \"7107\"\n}"
+ },
+ "viacep_inexistente": {
+  "status": 200,
+  "texto": "{\n  \"erro\": \"true\"\n}"
+ },
+ "nominatim_geocode": {
+  "status": 200,
+  "texto": "[{\"place_id\":8894463,\"licence\":\"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright\",\"osm_type\":\"node\",\"osm_id\":4947759379,\"lat\":\"-23.5648865\",\"lon\":\"-46.6519180\",\"category\":\"place\",\"type\":\"house\",\"place_rank\":30,\"importance\":7.861829556720863e-05,\"addresstype\":\"place\",\"name\":\"\",\"display_name\":\"1000, Avenida Paulista, Morro dos Ingleses, Bela Vista, São Paulo, Região Sudeste, 01310-100, Brasil\",\"boundingbox\":[\"-23.5649365\",\"-23.5648365\",\"-46.6519680\",\"-46.6518680\"]}]"
+ },
+ "brasilapi_cep": {
+  "status": 200,
+  "texto": "{\"cep\":\"01310100\",\"state\":\"SP\",\"city\":\"São Paulo\",\"neighborhood\":\"Bela Vista\",\"street\":\"Avenida Paulista\",\"service\":\"open-cep\",\"ibge\":{\"city\":\"3550308\",\"state\":\"35\"},\"timezoneName\":\"America/Sao_Paulo\",\"location\":{\"type\":\"Point\",\"coordinates\":{\"longitude\":\"-46.63611\",\"latitude\":\"-23.5475\"}}}"
+ },
+ "openmeteo_erro": {
+  "status": 400,
+  "texto": "{\"reason\":\"Latitude must be in range of -90 to 90°. Given: 999.0.\",\"error\":true}"
+ },
+ "feriados_2026": {
+  "status": 200,
+  "texto": "[{\"date\":\"2026-01-01\",\"name\":\"Confraternização mundial\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-02-16\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-02-17\",\"name\":\"Carnaval\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-04-03\",\"name\":\"Sexta-feira Santa\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-04-05\",\"name\":\"Páscoa\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-04-21\",\"name\":\"Tiradentes\",\"type\":\"national\",\"weekday\":\"terça-feira\"},{\"date\":\"2026-05-01\",\"name\":\"Dia do trabalho\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-06-04\",\"name\":\"Corpus Christi\",\"type\":\"national\",\"weekday\":\"quinta-feira\"},{\"date\":\"2026-09-07\",\"name\":\"Independência do Brasil\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-10-12\",\"name\":\"Nossa Senhora Aparecida\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-02\",\"name\":\"Finados\",\"type\":\"national\",\"weekday\":\"segunda-feira\"},{\"date\":\"2026-11-15\",\"name\":\"Proclamação da República\",\"type\":\"national\",\"weekday\":\"domingo\"},{\"date\":\"2026-11-20\",\"name\":\"Dia da consciência negra\",\"type\":\"national\",\"weekday\":\"sexta-feira\"},{\"date\":\"2026-12-25\",\"name\":\"Natal\",\"type\":\"national\",\"weekday\":\"sexta-feira\"}]"
+ },
+ "feriados_1800": {
+  "status": 404,
+  "texto": "{\"message\":\"Ano fora do intervalo suportado entre 1900 e 2199.\",\"type\":\"feriados_range_error\",\"name\":\"NotFoundError\"}"
+ },
+ "reverso": {
+  "status": 200,
+  "texto": "{\"place_id\":8905614,\"licence\":\"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright\",\"osm_type\":\"node\",\"osm_id\":4947759379,\"lat\":\"-23.5648865\",\"lon\":\"-46.6519180\",\"category\":\"place\",\"type\":\"house\",\"place_rank\":30,\"importance\":7.861829556720863e-05,\"addresstype\":\"place\",\"name\":\"\",\"display_name\":\"1000, Avenida Paulista, Morro dos Ingleses, Bela Vista, São Paulo, Região Sudeste, 01310-100, Brasil\",\"address\":{\"house_number\":\"1000\",\"road\":\"Avenida Paulista\",\"suburb\":\"Morro dos Ingleses\",\"city\":\"São Paulo\",\"state\":\"São Paulo\",\"ISO3166-2-lvl4\":\"BR-SP\",\"region\":\"Região Sudeste\",\"postcode\":\"01310-100\",\"country\":\"Brasil\",\"country_code\":\"br\"},\"boundingbox\":[\"-23.5649365\",\"-23.5648365\",\"-46.6519680\",\"-46.6518680\"]}"
+ },
+ "previsao": {
+  "status": 200,
+  "texto": "{\"latitude\":-23.585238,\"longitude\":-46.659637,\"generationtime_ms\":0.15854835510253906,\"utc_offset_seconds\":-10800,\"timezone\":\"America/Sao_Paulo\",\"timezone_abbreviation\":\"GMT-3\",\"elevation\":815.0,\"daily_units\":{\"time\":\"iso8601\",\"temperature_2m_max\":\"°C\",\"temperature_2m_min\":\"°C\",\"apparent_temperature_max\":\"°C\",\"apparent_temperature_min\":\"°C\",\"uv_index_max\":\"\"},\"daily\":{\"time\":[\"2026-11-30\",\"2026-12-01\",\"2026-12-02\"],\"temperature_2m_max\":[26.8,26.9,28.5],\"temperature_2m_min\":[18.7,18.9,20.4],\"apparent_temperature_max\":[32.2,32.2,32.0],\"apparent_temperature_min\":[20.9,21.5,22.9],\"uv_index_max\":[7.05,6.90,9.00]}}"
+ },
+ "ar": {
+  "status": 200,
+  "texto": "{\"latitude\":-23.599998,\"longitude\":-46.699997,\"generationtime_ms\":0.19681453704833984,\"utc_offset_seconds\":-10800,\"timezone\":\"America/Sao_Paulo\",\"timezone_abbreviation\":\"GMT-3\",\"elevation\":815.0,\"current_units\":{\"time\":\"iso8601\",\"interval\":\"seconds\",\"us_aqi\":\"USAQI\"},\"current\":{\"time\":\"2026-11-30T19:00\",\"interval\":3600,\"us_aqi\":52}}"
+ },
+ "overpass_farmacias": {
+  "status": 200,
+  "texto": "{\"version\":0.6,\"generator\":\"Overpass API 0.7.62.4 2390de5a\",\"osm3s\":{\"timestamp_osm_base\":\"2026-11-30T22:56:02Z\",\"copyright\":\"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"},\"elements\":[{\"type\":\"node\",\"id\":1065872138,\"lat\":-23.5704075,\"lon\":-46.6554145,\"tags\":{\"addr:housenumber\":\"261\",\"addr:street\":\"Rua José Maria Lisboa\",\"amenity\":\"pharmacy\",\"healthcare\":\"pharmacy\",\"name\":\"Drogaria Tio Luiz\"}},{\"type\":\"node\",\"id\":1066859189,\"lat\":-23.5718417,\"lon\":-46.6539957,\"tags\":{\"addr:housenumber\":\"77\",\"addr:postcode\":\"01423-000\",\"addr:street\":\"Rua José Maria Lisboa\",\"amenity\":\"pharmacy\",\"healthcare\":\"pharmacy\",\"name\":\"Farmácio Orthomolecular\",\"wheelchair\":\"limited\"}},{\"type\":\"node\",\"id\":3534998366,\"lat\":-23.5660184,\"lon\":-46.6481438,\"tags\":{\"addr:city\":\"São Paulo\",\"addr:housenumber\":\"2066\",\"addr:postcode\":\"01318-002\",\"addr:street\":\"Avenida Brigadeiro Luís Antônio\",\"amenity\":\"pharmacy\",\"brand\":\"Drogasil\",\"brand:wikidata\":\"Q5308185\",\"healthcare\":\"pharmacy\",\"name\":\"Drogasil\",\"wheelchair\":\"yes\"}},{\"type\":\"node\",\"id\":3621336511,\"lat\":-23.5654273,\"lon\":-46.6520986,\"tags\":{\"addr:city\":\"São Paulo\",\"addr:country\":\"BR\",\"addr:housenumber\":\"995\",\"addr:postcode\":\"01311-100\",\"addr:state\":\"São Paulo\",\"addr:street\":\"Avenida Paulista\",\"amenity\":\"pharmacy\",\"brand\":\"Drogasil\",\"brand:wikidata\":\"Q5308185\",\"brand:wikipedia\":\"pt:Drogasil\",\"check_date\":\"2024-08-03\",\"contact:email\":\"contato@drogasil.com.br\",\"contact:phone\":\"+55 11 3286-0114;+55 11 3253-2501\",\"contact:website\":\"https://www.drogasil.com.br/\",\"healthcare\":\"pharmacy\",\"name\":\"Drogasil\",\"opening_hours\":\"Mo-Sa 07:00-23:00; Su 08:00-22:00\",\"wheelchair\":\"yes\"}},{\"type\":\"node\",\"id\":3621336515,\"lat\":-23.5640496,\"lon\":-46.6537481,\"tags\":{\"addr:city\":\"São Paulo\",\"addr:country\":\"BR\",\"addr:housenumber\":\"1227\",\"addr:postcode\":\"01311-200\",\"addr:state\":\"São Paulo\",\"addr:street\":\"Avenida Paulista\",\"amenity\":\"pharmacy\",\"brand\":\"Drogaria São Paulo\",\"brand:wikidata\":\"Q5308184\",\"brand:wikipedia\":\"en:Grupo DPSP\",\"check_date\":\"2026-11-03\",\"contact:phone\":\"+55 11 3288-8061;+55 11 3289-4182\",\"contact:website\":\"http://www.drogariasaopaulo.com.br/\",\"healthcare\":\"pharmacy\",\"name\":\"Drogaria São Paulo\",\"opening_hours\":\"24/7\"}},{\"type\":\"node\",\"id\":4128788904,\"lat\":-23.5664017,\"lon\":-46.6508148,\"tags\":{\"addr:city\":\"São Paulo\",\"addr:housenumber\":\"809\",\"addr:postcode\":\"01311-100\",\"addr:street\":\"Avenida Paulista\",\"amenity\":\"pharmacy\",\"brand\":\"Droga Raia\",\"brand:wikidata\":\"Q10357101\",\"brand:wikipedia\":\"pt:RaiaDrogasil\",\"check_date\":\"2024-08-11\",\"healthcare\":\"pharmacy\",\"name\":\"Droga Raia\",\"opening_hours\":\"Mo-Su 07:00-23:00\",\"phone\":\"+55 11 3171-0248\",\"website\":\"https://www.drogaraia.com.br\"}}]}"
+ },
+ "gemini_chave_invalida": {
+  "status": 400,
+  "texto": "{\"error\": {\"code\": 400, \"message\": \"API key not valid. Please pass a valid API key.\", \"status\": \"INVALID_ARGUMENT\", \"details\": [{\"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\", \"reason\": \"API_KEY_INVALID\", \"domain\": \"googleapis.com\", \"metadata\": {\"service\": \"generativelanguage.googleapis.com\"}}]}}"
+ },
+ "gemini_sem_chave": {
+  "status": 403,
+  "texto": "{\"error\": {\"code\": 403, \"message\": \"Permission denied on the service.\", \"status\": \"PERMISSION_DENIED\", \"details\": [{\"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\", \"reason\": \"ACCESS_DENIED\", \"domain\": \"googleapis.com\"}]}}"
+ },
+ "_sobre": "Respostas REAIS das APIs, gravadas pelo navegador em 30/11/2026 (a lista do Overpass foi cortada nos 6 primeiros itens). Servem para conferir que o Laço lê o formato de verdade de cada API."
+}

@@ -1,0 +1,41 @@
+{% extends "base_conta.html" %}
+{% block titulo %}Minha conta{% endblock %}
+{% block conteudo %}
+<h1>Minha conta</h1>
+<p><strong>{{ conta.nome }}</strong> · {{ conta.email }}<br><span class="nota">{{ familia }}</span></p>
+<p><a class="botao fantasma" href="/">Voltar para o Laço</a></p>
+
+<h2>Relógio</h2>
+{% if token_novo %}
+<div class="token-novo" role="status">
+  <p><strong>Token do relógio (copie agora: ele não aparece de novo)</strong></p>
+  <code class="token">{{ token_novo }}</code>
+  <p class="nota">O app do relógio manda os avisos para <code>/api/dispositivos/evento</code> com este token.</p>
+</div>
+{% endif %}
+{% if relogios %}
+<ul class="lista-simples">{% for r in relogios %}<li>⌚ {{ r.nome }} <span class="nota">(cadastrado em {{ r.quando }})</span></li>{% endfor %}</ul>
+{% else %}<p class="nota">Nenhum relógio cadastrado ainda.</p>{% endif %}
+<form method="post" class="form-conta form-linha">
+  <input type="hidden" name="acao" value="relogio">
+  <label>Nome do relógio <input name="nome" placeholder="Ex.: Galaxy Watch da Dona Lúcia" maxlength="60"></label>
+  <button class="botao" type="submit">Cadastrar relógio</button>
+</form>
+
+<h2>Seus dados</h2>
+<p><a class="botao fantasma" href="{{ url_for('exportar') }}">Baixar todos os dados da família</a></p>
+{% if registros %}
+<details><summary>Últimos acessos</summary>
+  <ul class="lista-simples">{% for r in registros %}<li>{{ r.quando }} · {{ r.acao }}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+<form method="post" action="{{ url_for('sair') }}"><button class="botao fantasma" type="submit">Sair</button></form>
+
+<h2>Excluir conta</h2>
+<form method="post" class="form-conta">
+  <input type="hidden" name="acao" value="excluir">
+  <p class="nota">Apaga a sua conta e todos os dados da família (se ninguém mais da família tiver conta). Não dá para desfazer.</p>
+  <label>Digite sua senha para confirmar <input type="password" name="senha" autocomplete="current-password" required></label>
+  <button class="botao perigo" type="submit">Excluir tudo</button>
+</form>
+{% endblock %}

@@ -1,0 +1,136 @@
+{
+  "nome_laco": "Laço da Dona Maria",
+  "idoso_id": "maria",
+  "cep": "01310-100",
+  "numero": null,
+  "complemento": null,
+  "referencia": null,
+  "pessoas": [
+    {
+      "id": "ana",
+      "nome": "Ana",
+      "artigo": "a",
+      "papel": "responsavel",
+      "parentesco": "filha",
+      "whatsapp": "",
+      "disponibilidade": {
+        "dias_livres": [
+          5,
+          6
+        ],
+        "livre_a_partir_de": "18:00"
+      },
+      "contato": "texto"
+    },
+    {
+      "id": "julio",
+      "nome": "Júlio",
+      "artigo": "o",
+      "papel": "rede",
+      "parentesco": "filho",
+      "whatsapp": "",
+      "disponibilidade": {
+        "dias_livres": [
+          3,
+          4,
+          5
+        ]
+      },
+      "contato": "texto"
+    },
+    {
+      "id": "rose",
+      "nome": "Rose",
+      "artigo": "a",
+      "papel": "cuidador",
+      "parentesco": "cuidadora",
+      "whatsapp": "",
+      "disponibilidade": {
+        "dias_de_trabalho": [
+          0,
+          2,
+          4
+        ],
+        "horario_de_trabalho": "08:00-17:00"
+      },
+      "contato": "texto"
+    },
+    {
+      "id": "maria",
+      "nome": "Dona Maria",
+      "artigo": "a",
+      "papel": "idoso",
+      "parentesco": "mãe da Ana e do Júlio",
+      "whatsapp": "",
+      "contato": "texto_e_voz"
+    }
+  ],
+  "remedios": [
+    {
+      "nome": "Losartana",
+      "para_que": "pressão",
+      "como_tomar": "1 comprimido",
+      "horarios": [
+        "08:00"
+      ],
+      "unidades_por_caixa": 30,
+      "estoque": 5
+    },
+    {
+      "nome": "Vitamina D",
+      "para_que": "suplemento",
+      "como_tomar": "1 cápsula",
+      "horarios": [
+        "08:00"
+      ],
+      "unidades_por_caixa": 30,
+      "estoque": 20
+    },
+    {
+      "nome": "Metformina",
+      "para_que": "diabetes",
+      "como_tomar": "1 comprimido",
+      "horarios": [
+        "12:00"
+      ],
+      "unidades_por_caixa": 30,
+      "estoque": 12
+    }
+  ],
+  "suprimentos": [
+    {
+      "nome": "Fralda geriátrica G",
+      "unidade": "fralda",
+      "por_pacote": 8,
+      "uso_por_dia": 2,
+      "estoque": 12
+    }
+  ],
+  "placar_inicial": {
+    "ana": 7,
+    "julio": 2
+  },
+  "saude": {
+    "idade": 78,
+    "condicoes": [
+      "pressão alta",
+      "diabetes"
+    ],
+    "alergias": [
+      "dipirona"
+    ],
+    "liberacao_atividade": null,
+    "mobilidade": null,
+    "quedas_no_ano": null,
+    "dores": null,
+    "deficiencias": [],
+    "aparelhos": [],
+    "alimentacao": [],
+    "usa_fralda": null,
+    "fralda_periodo": null,
+    "dificuldade_engolir": null,
+    "tempo_fora_max_min": null,
+    "perguntas_respondidas": [],
+    "observacoes": []
+  }
+}

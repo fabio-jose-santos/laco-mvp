@@ -1,0 +1,12 @@
+{% extends "base_conta.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<h1>Entrar</h1>
+<form method="post" class="form-conta">
+  <label>E-mail <input type="email" name="email" value="{{ email or '' }}" autocomplete="email" required></label>
+  <label>Senha <input type="password" name="senha" autocomplete="current-password" required></label>
+  <button class="botao largo" type="submit">Entrar</button>
+</form>
+<p class="nota">Primeira vez? <a href="{{ url_for('criar_conta') }}">Criar a conta da família</a>.</p>
+{% if modo_demo %}<p class="nota">Só quer conhecer? <a href="/">Ver a família de demonstração</a>.</p>{% endif %}
+{% endblock %}
