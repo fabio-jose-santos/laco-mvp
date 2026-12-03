@@ -221,7 +221,9 @@ function link(texto, href) {
 function desenharConta(d) {
   const caixa = $("conta-topo");
   caixa.replaceChildren();
-  if (d.conta) {
+  if (d.vitrine) {
+    caixa.append("Demonstração online · esta família fictícia é só sua e some em 3 horas");
+  } else if (d.conta) {
     caixa.append(`👤 ${d.conta.nome} · `, link("Minha conta", "/conta"));
   } else {
     caixa.append("Família de demonstração · ", link("Entrar", "/entrar"), " · ", link("Criar conta", "/criar-conta"));

@@ -1,0 +1,26 @@
+# Vitrine do Laço no Render (plano gratuito): https://render.com/docs/blueprint-spec
+# No painel do Render: New > Blueprint > escolha este repositório. Depois cole a GEMINI_API_KEY
+# (de um projeto do Google AI Studio SEM cobrança ativada: assim a IA nunca gera conta).
+services:
+  - type: web
+    name: laco
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    # Um processo só (-w 1): as famílias ficam na memória e a rotina roda em segundo plano.
+    startCommand: gunicorn -w 1 --threads 8 --timeout 120 -b 0.0.0.0:$PORT "app:app_publico()"
+    healthCheckPath: /saude
+    envVars:
+      - key: LACO_VITRINE
+        value: "sim"
+      - key: LACO_IA
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false            # o Render pede o valor na hora de criar; nunca fica no GitHub
+      - key: LACO_LIMITE_IA_DIA
+        value: "200"
+      - key: LIMITE_MENSAGENS_MINUTO
+        value: "10"
+      - key: ROTINA_AUTOMATICA
+        value: "sim"

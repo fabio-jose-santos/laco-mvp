@@ -9,11 +9,12 @@ import hashlib
 import hmac
 import logging
 import logging.handlers
+import secrets
 import threading
 import time
 from urllib.parse import quote_plus
 from collections import defaultdict, deque
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from flask import Flask, Response, g, jsonify, redirect, render_template, request, url_for
@@ -72,6 +73,7 @@ def configurar_log(config: Config) -> None:
 # Qual família este pedido (ou esta linha de execução) está atendendo.
 FAMILIA_ATUAL: contextvars.ContextVar = contextvars.ContextVar("familia_atual")
 COOKIE_SESSAO = "laco_sessao"
+COOKIE_VISITA = "laco_visita"   # vitrine: qual cópia da família fictícia é deste visitante
 # O que só existe na família de demonstração: mexer no relógio, simular e apagar tudo. Numa família de verdade
 # isso bagunçaria o histórico (e mandaria alarmes falsos para a família).
 SO_DEMO = {"/api/reiniciar", "/api/avancar", "/api/relogio", "/api/simular-relogio", "/api/sem-resposta"}
@@ -163,6 +165,21 @@ class Casas:
     def salvar(self, casa: Casa) -> None:
         with casa.trava:
             casa.revisao = self.banco.salvar(casa.id, casa.estado)
+
+    def nova_visita(self) -> Casa:
+        """Vitrine: cada visitante ganha a sua cópia da família fictícia, que some depois de algumas horas.
+        A cópia sai da família de demonstração (que ninguém usa na vitrine), já com mapas, clima e feriados."""
+        limite = datetime.now(timezone.utc) - timedelta(hours=self.config.visita_horas)
+        visitas = self.banco.visitas()
+        velhas = [v["id"] for v in visitas if datetime.fromisoformat(v["criada_em"]) < limite]
+        sobram = [v["id"] for v in visitas if v["id"] not in velhas]
+        excesso = sobram[:max(0, len(sobram) - self.config.visitas_max + 1)]
+        for familia_id in velhas + excesso:
+            self.banco.apagar_familia(familia_id)
+            self.esquecer(familia_id)
+        estado = self.banco.carregar(ID_DEMO) or armazenamento.estado_inicial(self.config)
+        familia_id = self.banco.criar_familia(estado, demo=True, familia_id=f"visita-{secrets.token_hex(6)}")
+        return self.obter(familia_id)
 
     def demo(self) -> Casa:
         casa = self.obter(ID_DEMO)
@@ -377,9 +394,11 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
         contexto = contextvars.copy_context()
         threading.Thread(target=contexto.run, args=(funcao, *args), daemon=True).start()
 
-    def para_cada_familia(funcao) -> None:
+    def para_cada_familia(funcao, visitas: bool = True) -> None:
         """A rotina e a busca de mapas e clima passam por todas as famílias, uma de cada vez."""
         for familia_id in banco.ids_familias():
+            if not visitas and familia_id.startswith("visita-"):
+                continue
             casa = casas.obter(familia_id)
             if casa is None:
                 continue
@@ -405,7 +424,7 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
     def ciclo_dados() -> None:
         while True:
             try:
-                para_cada_familia(atualizar_dados)
+                para_cada_familia(atualizar_dados, visitas=False)
             except Exception:  # noqa: BLE001
                 log.exception("Erro ao atualizar mapas e clima")
             time.sleep(1800)
@@ -435,8 +454,11 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
     @app.before_request
     def escolher_familia():
         caminho = request.path
-        if caminho.startswith(("/static/", "/webhook")) or caminho == "/api/dispositivos/evento":
+        if caminho.startswith(("/static/", "/webhook")) or caminho in ("/api/dispositivos/evento", "/saude",
+                                                                       "/robots.txt"):
             return None          # o WhatsApp e o relógio dizem a família de outro jeito (número e token)
+        if config.vitrine:
+            return escolher_visita(caminho)
         g.sessao = banco.sessao(request.cookies.get(COOKIE_SESSAO, ""))
         casa = casas.obter(g.sessao["familia_id"]) if g.sessao else None
         if casa is None:
@@ -454,6 +476,30 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
                                     "relógio ou simular avisos bagunçaria o histórico."}), 403
         return None
 
+    def escolher_visita(caminho: str):
+        """Vitrine: sem contas. Cada navegador tem a sua família fictícia (cookie laco_visita)."""
+        g.sessao = None
+        if caminho in PAGINAS_DE_CONTA or caminho.startswith(("/conta", "/sair")):
+            return redirect("/")
+        if not caminho.startswith("/api/"):
+            # A página em si não precisa de família: a cópia só é criada quando o navegador pede os dados
+            # (robôs de busca e o teste de saúde do servidor não ocupam vagas de visitante).
+            return None
+        familia_id = request.cookies.get(COOKIE_VISITA, "")
+        casa = casas.obter(familia_id) if familia_id.startswith("visita-") else None
+        if casa is None:
+            casa = casas.nova_visita()
+            g.visita_nova = casa.id
+        g.marca_familia = FAMILIA_ATUAL.set(casa)
+        return None
+
+    @app.after_request
+    def guardar_visita(resposta):
+        if g.get("visita_nova"):
+            resposta.set_cookie(COOKIE_VISITA, g.visita_nova, max_age=config.visita_horas * 3600, httponly=True,
+                                samesite="Lax", secure=request.is_secure)
+        return resposta
+
     @app.teardown_request
     def soltar_familia(_erro=None):
         marca = g.pop("marca_familia", None)
@@ -470,6 +516,8 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
         dados["conta"] = ({"nome": sessao["nome"], "email": sessao["email"], "pessoa": sessao["pessoa_id"]}
                           if sessao else None)
         dados["modo_demo"] = config.modo_demo
+        dados["vitrine"] = config.vitrine
+        dados["simulado"] = dados.get("simulado") or bool(getattr(ia, "simulado_agora", False))
         return dados
 
     def entrar_na_conta(conta_id: str, familia_id: str, destino: str = "/"):
@@ -605,6 +653,15 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
                         headers={"Content-Disposition": 'attachment; filename="laco-dados-da-familia.json"'})
 
     # ------------------------------------------------------------------
+    @app.get("/saude")
+    def saude():
+        """Para o servidor saber que o Laço está de pé (não abre família nenhuma)."""
+        return jsonify({"ok": True})
+
+    @app.get("/robots.txt")
+    def robos():
+        return Response("User-agent: *\nDisallow: /api/\n", mimetype="text/plain")
+
     @app.get("/")
     def inicio():
         return render_template("index.html")
@@ -919,10 +976,11 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
 
     @app.post("/api/reiniciar")
     def api_reiniciar():
+        visita = atual.casa.id.startswith("visita-")
         with atual.trava:
-            atual.estado = armazenamento.estado_inicial(config)
+            atual.estado = (banco.carregar(ID_DEMO) if visita else None) or armazenamento.estado_inicial(config)
             salvar()
-        if segundo_plano:
+        if segundo_plano and not visita:
             em_segundo_plano(atualizar_dados, True)
         with atual.trava:
             return resposta_painel()
@@ -1397,6 +1455,13 @@ def dados_relogio(estado: Estado, agora: datetime, config: Config) -> dict:
                    "segundos": max(0, int((q.prazo - agora).total_seconds()))} if q else None),
         "rota_real": bool(config.relogio_token),
     }
+
+
+def app_publico() -> Flask:
+    """O Laço num servidor da internet (Render, com gunicorn): mesma configuração do .env/variáveis de ambiente,
+    com a rotina e a busca de mapas e clima ligadas. Use um processo só (-w 1): o estado fica na memória."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    return criar_app(carregar_config(), segundo_plano=True)
 
 
 if __name__ == "__main__":

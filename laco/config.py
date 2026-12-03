@@ -99,6 +99,12 @@ class Config:
     # Família de demonstração aberta para quem não entrou com uma conta (é como o professor vê o Laço).
     # Com LACO_DEMO=nao, a tela pede login (o jeito de usar com famílias de verdade).
     modo_demo: bool = True
+    # Vitrine (demonstração online): cada visitante ganha a sua cópia da família fictícia, sem contas,
+    # e a IA de verdade tem um limite de chamadas por dia (depois disso, o Laço segue no modo simulado).
+    vitrine: bool = False
+    limite_ia_dia: int = 200
+    visita_horas: int = 3
+    visitas_max: int = 60
 
     # WhatsApp (opcional)
     whatsapp_token: str = ""
@@ -158,6 +164,10 @@ def carregar_config() -> Config:
         whatsapp_app_secret=_texto("WHATSAPP_APP_SECRET"),
         senha_painel=_texto("LACO_SENHA"),
         modo_demo=_sim("LACO_DEMO", True),
+        vitrine=_sim("LACO_VITRINE", False),
+        limite_ia_dia=int(_numero("LACO_LIMITE_IA_DIA", 200)),
+        visita_horas=int(_numero("LACO_VISITA_HORAS", 3)),
+        visitas_max=int(_numero("LACO_VISITAS_MAX", 60)),
         limite_mensagens_minuto=int(_numero("LIMITE_MENSAGENS_MINUTO", 20)),
         porta=int(_numero("PORTA", 8000)),
         whatsapp_token=_texto("WHATSAPP_TOKEN"),

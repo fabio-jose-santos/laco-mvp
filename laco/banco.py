@@ -184,6 +184,16 @@ class Banco:
         """Troca tudo (usado para reiniciar a família de demonstração)."""
         return self.salvar(familia_id, estado)
 
+    def apagar_familia(self, familia_id: str) -> None:
+        with self._conexao() as con:
+            con.execute("DELETE FROM familias WHERE id = ?", (familia_id,))
+
+    def visitas(self) -> list[dict]:
+        """As famílias de visitantes da vitrine (demonstração online), da mais antiga para a mais nova."""
+        with self._conexao() as con:
+            return [dict(l) for l in con.execute(
+                "SELECT id, criada_em FROM familias WHERE id LIKE 'visita-%' ORDER BY criada_em, rowid")]
+
     def ids_familias(self) -> list[str]:
         with self._conexao() as con:
             return [l["id"] for l in con.execute("SELECT id FROM familias ORDER BY demo DESC, criada_em")]

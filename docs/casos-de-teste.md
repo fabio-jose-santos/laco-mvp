@@ -82,3 +82,6 @@ Nos testes, a IA é o modo simulado e as APIs são falsas: dá para rodar sem ch
   de menos de 24 h, previsão de menos de 3 h); (3) pede ou confere os parâmetros antes (CEP com 8 números, número
   da casa, horário da consulta); (4) usa o resultado no planejamento (calor no lembrete, farmácia 24h à noite);
   (5) avisa quando a fonte falha e diz de quando é o dado antigo.
+- `tests/test_vitrine.py`: a demonstração online. Cada visitante com a sua cópia da família fictícia (e a demo
+  original intacta), cookie protegido, sem contas, visitas antigas apagadas, página e teste de saúde do servidor sem
+  ocupar vaga, e a IA com limite por dia que passa sozinha para o modo simulado (inclusive quando o Gemini recusa).

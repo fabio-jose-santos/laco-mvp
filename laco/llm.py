@@ -13,9 +13,13 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
+import threading
 import time
+from datetime import datetime
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -651,11 +655,85 @@ def _ficha_simulada(t: str) -> dict:
     return saude
 
 
+class ClienteVitrine(ClienteIA):
+    """A IA da demonstração online: usa a IA de verdade até um limite de chamadas por dia e, depois disso
+    (ou se a IA recusar por limite, chave ou instabilidade), segue no modo simulado. Ninguém vê erro, e a
+    conta do Gemini nunca passa do que foi combinado."""
+
+    def __init__(self, real: ClienteIA, limite_dia: int, hoje=None):
+        self.real = real
+        self.simulado = ClienteSimulado()
+        self.limite_dia = max(0, limite_dia)
+        self._hoje = hoje or (lambda: datetime.now(ZoneInfo("America/Sao_Paulo")).date())
+        self._dia = None
+        self.usadas = 0
+        self.esgotada = False
+        self._trava = threading.Lock()
+
+    @property
+    def nome(self) -> str:
+        return self.real.nome
+
+    @property
+    def modelo(self) -> str:
+        return self.real.modelo
+
+    @property
+    def simulado_agora(self) -> bool:
+        with self._trava:
+            self._virar_o_dia()
+            return self.esgotada or self.usadas >= self.limite_dia
+
+    @property
+    def descricao(self) -> str:
+        if self.simulado_agora:
+            return "modo simulado (limite de IA de hoje atingido na demonstração)"
+        return f"{self.real.descricao}, {self.usadas} de {self.limite_dia} chamadas hoje"
+
+    def _virar_o_dia(self) -> None:
+        hoje = self._hoje()
+        if hoje != self._dia:
+            self._dia, self.usadas, self.esgotada = hoje, 0, False
+
+    def _chamar(self, metodo: str, *args):
+        with self._trava:
+            self._virar_o_dia()
+            usar_real = not self.esgotada and self.usadas < self.limite_dia
+            if usar_real:
+                self.usadas += 1
+        if usar_real:
+            try:
+                return getattr(self.real, metodo)(*args)
+            except ErroIA as erro:
+                texto = str(erro)
+                if "limite de uso" in texto or "chave da API foi recusada" in texto:
+                    with self._trava:
+                        self.esgotada = True       # o resto do dia, só modo simulado
+                logging.getLogger("laco").warning("Vitrine: IA de verdade falhou (%s); usando o modo simulado.",
+                                                  texto[:120])
+        return getattr(self.simulado, metodo)(*args)
+
+    def gerar_json(self, sistema: str, usuario: str) -> str:
+        return self._chamar("gerar_json", sistema, usuario)
+
+    def gerar_texto(self, sistema: str, usuario: str) -> str:
+        return self._chamar("gerar_texto", sistema, usuario)
+
+    def gerar_conversa(self, sistema: str, usuario: str) -> str:
+        return self._chamar("gerar_conversa", sistema, usuario)
+
+    def transcrever(self, audio: bytes, mime: str) -> str:
+        return self._chamar("transcrever", audio, mime)
+
+
 def criar_cliente(config: Config) -> ClienteIA:
     """Escolhe a IA a partir do .env. Sem chave, cai no modo simulado (e a tela avisa)."""
+    cliente: ClienteIA = ClienteSimulado()
     if config.ia == "openai" and config.openai_chave:
-        return ClienteOpenAI(config.openai_chave, config.openai_modelo, config.openai_modelo_transcricao)
-    if config.ia == "gemini" and config.gemini_chave:
-        return ClienteGemini(config.gemini_chave, config.gemini_modelo, modelo_conversa=config.gemini_modelo_conversa,
-                             pensamento=config.gemini_pensamento)
-    return ClienteSimulado()
+        cliente = ClienteOpenAI(config.openai_chave, config.openai_modelo, config.openai_modelo_transcricao)
+    elif config.ia == "gemini" and config.gemini_chave:
+        cliente = ClienteGemini(config.gemini_chave, config.gemini_modelo, modelo_conversa=config.gemini_modelo_conversa,
+                                pensamento=config.gemini_pensamento)
+    if config.vitrine and not isinstance(cliente, ClienteSimulado):
+        return ClienteVitrine(cliente, config.limite_ia_dia)
+    return cliente

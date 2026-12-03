@@ -11,7 +11,7 @@ divididas, e cuida dos avisos ao longo do dia, inclusive os de emergência.
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
 ![Gemini](https://img.shields.io/badge/LLM-Gemini-4285F4?logo=googlegemini&logoColor=white)
-![Testes automáticos](https://img.shields.io/badge/testes-397-2E7D32)
+![Testes automáticos](https://img.shields.io/badge/testes-406-2E7D32)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-lightgrey)
 
 ![Painel do Laço com a conversa da família e o plano montado](docs/img/painel.png)
@@ -22,7 +22,7 @@ divididas, e cuida dos avisos ao longo do dia, inclusive os de emergência.
 > messages and voice notes into a shared plan (appointments, medication, purchases, who does what), runs a daily
 > routine of reminders, uses free public APIs (maps, weather, holidays) and reacts to smartwatch events such as
 > falls. The LLM only *understands* and *writes*; every decision, date, number and safety rule is checked in
-> Python. Built with Python, Flask, Pydantic and Gemini, covered by 397 automated tests.
+> Python. Built with Python, Flask, Pydantic and Gemini, covered by 406 automated tests.
 
 ---
 
@@ -153,6 +153,20 @@ Sem chave de IA, o Laço roda em **modo simulado** e entende as frases do roteir
 sugestões na tela). No Windows e no Mac também dá para abrir com dois cliques em `1 - INICIAR`: o
 [`iniciar.py`](iniciar.py) prepara tudo, pede a chave e abre o navegador.
 
+### Demonstração online (vitrine)
+
+O repositório já vem pronto para o [Render](https://render.com) (plano gratuito), pelo arquivo
+[`render.yaml`](render.yaml). No modo vitrine (`LACO_VITRINE=sim`):
+
+- cada visitante ganha a **sua cópia** da família fictícia, que some em 3 horas (ninguém vê a conversa do outro);
+- não há criação de contas;
+- a IA de verdade tem um **limite de chamadas por dia** (`LACO_LIMITE_IA_DIA`); passou disso, ou se o Gemini
+  recusar, o Laço segue sozinho no modo simulado, sem erro na tela.
+
+Para publicar: no Render, **New > Blueprint**, escolha este repositório e cole a `GEMINI_API_KEY`. Use uma chave de
+um projeto do Google AI Studio **sem cobrança ativada**: assim, ao chegar no limite gratuito, a IA só para de
+responder, e nunca gera conta.
+
 Guia completo (configuração, WhatsApp, relógio, contas e problemas comuns): [`docs/guia-de-uso.md`](docs/guia-de-uso.md).
 Roteiro da demonstração: [`docs/roteiro-da-demo.md`](docs/roteiro-da-demo.md).
 
@@ -162,7 +176,7 @@ Roteiro da demonstração: [`docs/roteiro-da-demo.md`](docs/roteiro-da-demo.md).
 python -m pytest -q
 ```
 
-São **397 testes**, que rodam em poucos segundos e sem internet (as APIs e a IA são simuladas). Alguns grupos:
+São **406 testes**, que rodam em poucos segundos e sem internet (as APIs e a IA são simuladas). Alguns grupos:
 
 | Arquivo | O que garante |
 |---|---|
@@ -172,6 +186,7 @@ São **397 testes**, que rodam em poucos segundos e sem internet (as APIs e a IA
 | `test_respostas_reais.py` | O código lendo respostas reais das APIs |
 | `test_contas_e_familias.py` | Login, famílias separadas, LGPD (baixar e apagar) |
 | `test_relogio.py` | Queda, SOS, batimentos, oxigenação e bateria |
+| `test_vitrine.py` | Demonstração online: uma família por visitante, sem contas, IA com limite por dia |
 
 Descrição de todos os arquivos de teste: [`docs/casos-de-teste.md`](docs/casos-de-teste.md).
 
@@ -179,7 +194,8 @@ Descrição de todos os arquivos de teste: [`docs/casos-de-teste.md`](docs/casos
 
 ```
 laco/
-├── app.py                 # servidor web (Flask): tela, API, contas, WhatsApp e relógio
+├── app.py                 # servidor web (Flask): tela, API, contas, WhatsApp, relógio e vitrine
+├── render.yaml            # publicação da demonstração online no Render
 ├── iniciar.py             # abre o Laço com dois cliques (prepara o ambiente e a chave)
 ├── laco/                  # o agente
 │   ├── coordenador.py     # o maestro: Guardião → Organizador → regras → ferramentas → Respondedor
@@ -197,7 +213,7 @@ laco/
 ├── templates/, static/    # a tela (HTML, CSS e JavaScript)
 ├── dados/                 # família fictícia da demonstração
 ├── docs/                  # guia de uso, roteiro da demo, casos de teste e imagens
-└── tests/                 # 397 testes automáticos
+└── tests/                 # 406 testes automáticos
 ```
 
 ## Próximos passos
