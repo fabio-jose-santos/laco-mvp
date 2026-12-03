@@ -9,7 +9,7 @@ services:
     region: oregon
     buildCommand: pip install -r requirements.txt
     # Um processo só (-w 1): as famílias ficam na memória e a rotina roda em segundo plano.
-    startCommand: gunicorn -w 1 --threads 8 --timeout 120 -b 0.0.0.0:$PORT "app:app_publico()"
+    startCommand: gunicorn -w 1 --threads 32 --timeout 120 -b 0.0.0.0:$PORT "app:app_publico()"
     healthCheckPath: /saude
     envVars:
       - key: LACO_VITRINE
@@ -24,3 +24,7 @@ services:
         value: "10"
       - key: ROTINA_AUTOMATICA
         value: "sim"
+      # Na vitrine, os avisos automáticos usam o texto pronto do Python (sem reescrever com a IA):
+      # economiza a cota e não deixa a família de cada visitante ocupada esperando a IA.
+      - key: USAR_REDATOR_IA
+        value: "nao"

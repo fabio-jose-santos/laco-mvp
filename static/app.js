@@ -921,10 +921,13 @@ chaveBastidores.addEventListener("change", () => {
 // começar e atualizar de tempos em tempos (para ver o que chega de outras pessoas)
 // ---------------------------------------------------------------------------
 async function atualizar() {
-  if (tela.enviando || document.hidden) return;
+  // Uma pergunta por vez: se a anterior ainda não voltou, espera a próxima rodada
+  if (tela.enviando || tela.atualizando || document.hidden) return;
+  tela.atualizando = true;
   try {
     aplicar(await chamar("/api/estado"), true);
-  } catch (_) { /* servidor fora do ar: tenta de novo depois */ }
+  } catch (_) { /* servidor ocupado ou fora do ar: tenta de novo depois */ }
+  finally { tela.atualizando = false; }
 }
 
 atualizar();

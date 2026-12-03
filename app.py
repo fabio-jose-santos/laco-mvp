@@ -236,6 +236,7 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
     banco = Banco(config.caminho_banco)
     casas = Casas(banco, config)
     casas.garantir_demo()
+    app.extensions["laco_casas"] = casas      # as famílias abertas na memória (usado nos testes)
     atual = Atual()
     ja_processadas: set[str] = set()
 
@@ -674,8 +675,15 @@ def criar_app(config: Optional[Config] = None, servicos=None, ia: Optional[Clien
 
     @app.get("/api/estado")
     def api_estado():
-        with atual.trava:
+        # A tela pergunta a cada 4 segundos. Se a família estiver ocupada (a IA pensando numa resposta), não
+        # fica esperando: avisa "ocupado" e a tela tenta de novo. Assim os pedidos não se acumulam no servidor
+        # (na vitrine online, isso derrubava o teste de saúde do Render).
+        if not atual.trava.acquire(timeout=2):
+            return jsonify({"ocupado": True}), 503
+        try:
             return resposta_painel()
+        finally:
+            atual.trava.release()
 
     @app.post("/api/rotina")
     def api_rotina():

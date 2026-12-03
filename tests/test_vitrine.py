@@ -118,3 +118,24 @@ def test_pagina_robos_e_saude_nao_criam_visitas(tmp_path):
     assert cliente.get("/saude").get_json() == {"ok": True}
     assert "Disallow: /api/" in cliente.get("/robots.txt").get_data(as_text=True)
     assert Banco(config.caminho_banco).visitas() == []
+
+
+def test_tela_nao_fica_esperando_familia_ocupada(tmp_path):
+    """Se a família está ocupada (a IA pensando), a pergunta da tela volta logo com "ocupado"."""
+    import threading
+    _, aplicativo = vitrine(tmp_path)
+    cliente = aplicativo.test_client()
+    cliente.get("/api/estado")
+    casa = next(c for c in aplicativo.extensions["laco_casas"]._casas.values() if c.id.startswith("visita-"))
+    pronto, soltar = threading.Event(), threading.Event()
+
+    def segura():
+        with casa.trava:
+            pronto.set()
+            soltar.wait(5)
+    threading.Thread(target=segura).start()
+    pronto.wait(2)
+    resposta = cliente.get("/api/estado")
+    soltar.set()
+    assert resposta.status_code == 503 and resposta.get_json() == {"ocupado": True}
+    assert cliente.get("/api/estado").status_code == 200
